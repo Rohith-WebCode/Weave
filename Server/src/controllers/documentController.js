@@ -12,3 +12,13 @@ export const createDocument= async(req,res)=>{
             res.status(500).json({message: "Failed to create document", error: error.message});
         }
 }
+
+export const getDocuments= async(req,res)=>{
+    try{
+        const documents = await Document.find().sort({ updatedAt: -1 });
+        res.status(200).json(documents);
+    }
+    catch(error){
+        res.status(500).json({message: "Failed to retrieve documents", error: error.message});
+    }
+}
