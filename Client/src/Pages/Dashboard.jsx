@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { useState } from "react";
-import { Link } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 
 const Dashboard = () => {
  const [Loading, setLoading] = useState(true);
+ const navigate = useNavigate()   
  const [documents, setDocuments] = useState([]);
  const [error, setError] = useState(null);
 
@@ -25,12 +26,32 @@ const Dashboard = () => {
         }
         fetchDocuments();
       }, []);
-      
-      console.log(documents);
+
+
+  const handleNewDoc = async()=>{
+    try{
+      const response = await fetch("http://localhost:3000/api/documents/createDocument",{
+        method:"POST",
+        headers:{
+          "content-type":"application/json"
+        },
+        body:JSON.stringify({})
+      })
+     if(!response.ok)throw new Error("Failed to create document");
+     const newDoc= await response.json();
+     navigate(`/doc/${newDoc._id}`);
+    }
+    catch(error){
+      setError(error.message);
+    }
+  
+  }
       
   return (
     <div>
         <h1>Dashboard</h1>
+
+        <button onClick={handleNewDoc}>Create Document</button>
 
         {Loading && <p>Loading...</p>}
         {error && <p>Error: {error}</p>}
